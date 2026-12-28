@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src blob:; connect-src 'self' blob: https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/ https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Sightline · Practice lab</title>
+  <link rel="icon" type="image/svg+xml" href="./mark.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header><div class="shell head">
+  <a class="brand" href="./" id="brand"><img src="./mark.svg" width="34" height="34" alt="">Sightline</a>
+  <nav aria-label="Workspace">
+    <button data-tab="dev" aria-current="page"><i data-icon="scan"></i>Developer</button>
+    <button data-tab="math"><i data-icon="practice"></i>Math practice</button>
+    <button data-tab="replay"><i data-icon="replay"></i>Replay</button>
+    <button data-tab="inbox"><i data-icon="bell"></i>Proctor<span id="badge" hidden>0</span></button>
+  </nav>
+  <div class="headtools"><span id="cameraStatus" class="status">Camera off</span><button class="icon" id="help" aria-label="About Sightline" title="About Sightline"><i data-icon="help"></i></button></div>
+</div></header>
+<main class="shell">
+  <noscript>This camera experiment needs JavaScript.</noscript>
+  <div class="title">
+    <div><h1 id="heading">Developer view</h1><p id="subtitle">Explore head and eye movement during a practice session.</p></div>
+    <div id="actions" class="actions"></div>
+  </div>
+  <div id="notice" role="status" hidden></div>
+  <section id="studio">
+    <div class="workspace">
+      <div class="viewer">
+        <div class="stage" id="stage">
+          <div class="stageHead"><span id="source" class="chip">Model preview</span><span class="mono" id="timer">00:00.0</span></div>
+          <div class="lens"><canvas id="face" width="800" height="800" role="img" aria-label="Face preview and direction wheel"></canvas>
+            <span class="north">UP</span><span class="west">L</span><span class="east">R</span>
+          </div>
+          <div class="focus"><div id="zone">Camera ready</div><div id="detail">Start the camera to calibrate your screen and desk.</div></div>
+          <span class="edge tl"></span><span class="edge tr"></span><span class="edge bl"></span><span class="edge br"></span>
+        </div>
+        <div id="overlays" class="overlays">
+          <label><input type="checkbox" id="boxes" checked> Face boxes</label>
+          <label><input type="checkbox" id="mesh"> Mesh</label>
+          <label><input type="checkbox" id="ring" checked> Direction ring</label>
+          <span id="fps" class="mono">— fps</span>
+        </div>
+      </div>
+      <div class="side">
+        <div class="card points">
+          <div class="row spread"><h2>Review points</h2><button class="link" id="rules"><i data-icon="sliders"></i>Scoring rules</button></div>
+          <div class="row scoreline"><strong id="score">0</strong><div><span id="limit">Alert at 5 points</span><small>Last 60 seconds</small></div>
+            <button id="viewAlert" class="amber" hidden>View alert</button></div>
+          <div class="meter" id="meter"></div>
+        </div>
+        <div class="card signals">
+          <div class="row spread"><h2>Tracking</h2><span id="quality">Waiting for camera</span></div>
+          <div class="readings">
+            <div><span>Head pose</span><b id="headPose">—</b></div>
+            <div><span>Eye direction</span><b id="eyePose">—</b></div>
+            <div><span>Lip motion</span><b id="lips">—</b></div>
+          </div>
+        </div>
+        <div class="card history">
+          <div class="row spread"><h2>Event history</h2><small id="nEvents">0 events</small></div>
+          <div id="events"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card playback" id="playback" hidden>
+      <div class="row spread"><h2 id="timelineTitle">Session timeline</h2><small id="mediaType"></small></div>
+      <div class="transport">
+        <button class="primary icon" id="play" aria-label="Play"><i data-icon="play"></i></button>
+        <div class="mono"><b id="at"></b> <span id="length"></span></div>
+        <div class="scrub"><div id="bands"></div><input id="seek" type="range" min="0" max="45" value="30" step=".05" aria-label="Session position"></div>
+        <select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+      </div>
+      <div class="key" id="key"></div>
+    </div>
+  </section>
+  <section id="practice" hidden>
+    <div class="card exam">
+      <div class="row spread"><span class="eyebrow" id="qnum">Question 1 of 3</span><span class="mono" id="mathTimer">00:00</span></div>
+      <div class="question" id="prompt"></div>
+      <div id="answers" role="group" aria-label="Answer choices"></div>
+      <div id="explain" role="status"></div>
+      <div class="row spread wrap"><small>Original practice question · Scratch paper allowed</small><button id="next" class="primary">Check answer</button></div>
+    </div>
+    <div class="card mathStart" id="mathStart" hidden></div>
+  </section>
+  <section id="inbox" hidden>
+    <div class="inboxhead row spread wrap"><h2 id="cardTitle">Review queue</h2><small>Local only · No messages sent</small></div>
+    <div id="cards"></div>
+  </section>
+  <section id="empty" hidden class="card blank"></section>
+  <div class="foot row spread wrap">
+    <span class="row"><i data-icon="shield"></i>Practice only · Camera data stays in this tab</span>
+    <div class="row"><button class="link quiet" id="privacy">Privacy &amp; limitations</button><button class="link danger" id="erase" hidden><i data-icon="trash"></i>Delete session</button></div>
+  </div>
+</main>
+<video id="feed" muted playsinline hidden></video>
+<dialog id="modal"><div id="panel"></div></dialog>
+<dialog id="cal">
+  <div id="target" hidden></div>
+  <div id="calText">
+    <span class="eyebrow" id="step"></span>
+    <h2 id="instruction"></h2>
+    <p id="instructions"></p>
+    <div id="calPreview"><canvas width="800" height="800" id="mini"></canvas></div>
+    <div id="calProgress"><div></div></div>
+    <p id="calStatus" aria-live="polite"></p>
+    <div class="row center wrap"><button id="cancelCal">Cancel</button><button id="beginStep" class="primary">Begin</button></div>
+  </div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="./app.js"></script>
+</body></html>
